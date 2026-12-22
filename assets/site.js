@@ -1,4 +1,4 @@
-// Small static replacement for the original platform scripts: product popup, cart, active nav tab, form notice.
+// Small static replacement for the original platform scripts: product popup, cart, active nav tab, contact form.
 (() => {
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2 });
@@ -13,10 +13,22 @@
     document.body.append(d); d.showModal(); return d;
   };
 
-  // Contact form: a static host cannot send this, so say so instead of pretending.
-  document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => {
-    e.preventDefault(); f.querySelector('.mt-note')?.remove();
-    f.append(note('Static copy: this form is not connected, and nothing was sent.'));
+  // Contact form: sent through Formspree (the address is the form's action).
+  document.querySelectorAll('form').forEach(f => f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = f.querySelector('button'); if (b.disabled) return;
+    f.querySelector('.mt-note')?.remove();
+    const say = text => { const n = note(text); n.setAttribute('role', 'status'); f.append(n); };
+    b.disabled = true;
+    try {
+      const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+      if (r.ok) { f.reset(); say('Thank you. Your message has been sent.'); }
+      else {
+        const errors = (await r.json().catch(() => ({}))).errors || [];
+        say('Your message was not sent. ' + (errors.map(x => x.message).filter(Boolean).join(', ') || 'Please try again later.'));
+      }
+    } catch { say('Your message could not be sent. Please check your connection and try again.'); }
+    b.disabled = false;
   }));
 
   // Menu arrows, shown only when the menu is wider than the screen.
