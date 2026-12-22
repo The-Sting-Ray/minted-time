@@ -1,3 +1,4 @@
+window.PRODUCTS_UPDATED = "2026-12-22T00:00:00.000Z";
 window.PRODUCTS = [
   {
     "id": "b6949498-d941-4420-a77d-beccb771ea5b",

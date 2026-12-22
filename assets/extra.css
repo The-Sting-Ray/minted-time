@@ -16,3 +16,6 @@ dialog.mt .q span{display:inline-block;min-width:2rem;text-align:center}
 dialog.mt .lnk{border:0;background:none;text-decoration:underline;cursor:pointer;padding:0;color:inherit;font:inherit}
 .mt-note{margin-top:1rem;padding:.75rem 1rem;border-radius:4px;background:#f2ce7d;color:#111;font-family:Lato,sans-serif}
 @media(max-width:640px){dialog.mt .two{grid-template-columns:1fr}}
+dialog.mt .thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-top:.5rem}
+dialog.mt .thumbs button{padding:0;border:0;background:none;cursor:pointer}
+@media(min-width:768px){.mt-sold{flex-wrap:wrap;gap:0!important}.mt-sold>*{flex:0 0 20%;width:20%!important;box-sizing:border-box}}

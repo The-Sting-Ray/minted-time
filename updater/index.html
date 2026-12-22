@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Blocks all network requests from code, so this page cannot send data anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<title>Watch updater</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c141c;color:#e8eef2;font:16px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;padding:.75rem 1.25rem;background:#0c141c;border-bottom:1px solid #2cb6d1}
+h1{font-size:1.2rem;margin:0 auto 0 0;color:#2cb6d1}h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#2cb6d1}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:1.5rem;padding:1.25rem;max-width:1200px;margin:auto}
+button{font:inherit;padding:.5rem .9rem;border:1px solid #2cb6d1;border-radius:5px;background:none;color:#e8eef2;cursor:pointer}
+button.main{background:#2cb6d1;color:#0c141c;font-weight:700}button.bad{border-color:#e88}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid #f2ce7d;outline-offset:2px}
+#list{list-style:none;margin:1rem 0 0;padding:0}
+#list button{display:flex;gap:.7rem;align-items:center;width:100%;text-align:left;border-color:#2b3a45;margin-bottom:.4rem;padding:.45rem}
+#list button[aria-current=true]{border-color:#2cb6d1;background:#16232d}
+#list img,#list i{width:48px;height:48px;object-fit:cover;border-radius:3px;background:#24323c;flex:none}
+#list small{display:block;color:#a9bac5}#list small.err{color:#f5a3a3}
+label{display:block;margin-bottom:.8rem}label>span{display:block;font-size:.9rem;margin-bottom:.2rem}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;font:inherit;padding:.5rem;border:1px solid #6b7f8c;border-radius:4px;background:#fff;color:#111}
+textarea{min-height:90px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 1rem}
+.hint{color:#a9bac5;font-size:.88rem;margin:.2rem 0 .8rem}
+#photos{display:flex;flex-wrap:wrap;gap:.7rem;margin-bottom:.7rem}#photos figure{margin:0;width:130px;font-size:.8rem}
+#photos img{width:130px;height:130px;object-fit:cover;border-radius:4px;display:block;margin-bottom:.3rem}#photos button{font-size:.8rem;padding:.2rem .45rem;margin:0 .2rem .2rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+#msg{white-space:pre-line;margin:1rem 1.25rem 0;padding:.75rem 1rem;border-radius:5px;background:#f2ce7d;color:#111}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Watch updater</h1><button id="add">Add a watch</button><button id="make" class="main">Create package</button></header>
+<div id="msg" role="status" hidden></div>
+<main>
+<nav aria-label="Watches"><div class="hint">Shown in this order in the shop.</div><ul id="list"></ul></nav>
+<form id="form" novalidate>
+<h2>Listing</h2>
+<label><span>Name (brand and model) *</span><input name="name" maxlength="120"></label>
+<div class="grid">
+<label><span>Price in US dollars *</span><input name="price" inputmode="decimal" placeholder="7995"></label>
+<label><span>Status *</span><select name="status"><option value="">For sale</option><option value="sold">Sold (moves to the Sold page)</option><option value="hidden">Hidden (not shown on the site)</option></select></label>
+<label><span>Quantity available (blank = no limit)</span><input name="stock" inputmode="numeric" placeholder="1"></label>
+</div>
+<div class="hint">Hidden watches do not appear on the site, but their details are still in a public file on GitHub.</div>
+<label><input type="checkbox" name="notes"> Let the buyer add a note to the order</label>
+<h2>Photos *</h2>
+<div class="hint">The first photo is the shop picture, cropped to a square. Photos are resized, and location data is removed.</div>
+<div id="photos"></div>
+<input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple aria-label="Add photos">
+<h2>Watch details</h2>
+<div class="hint">Blank lines are left off the listing. Everything here is public, so leave out serial numbers.</div>
+<div class="grid" id="specs"></div>
+<label><span>More details (box, service history, wear, warranty)</span><textarea name="more"></textarea></label>
+<div class="row"><button type="button" id="up">Move up</button><button type="button" id="down">Move down</button><button type="button" id="del" class="bad">Delete watch</button></div>
+<h2>Package note</h2>
+<label><span>Message to the site owner (goes in README.txt, not on the site)</span><textarea id="note"></textarea></label>
+</form>
+</main>
+<datalist id="o-Condition"><option>New<option>Unworn<option>Pre-Owned</datalist>
+<datalist id="o-Set"><option>Box and Papers<option>Box Only<option>Papers Only<option>Watch Only</datalist>
+<datalist id="o-Limited"><option>Yes<option>No</datalist>
+<script src="../assets/products.js"></script>
+<script src="updater.js"></script>
+</body>
+</html>

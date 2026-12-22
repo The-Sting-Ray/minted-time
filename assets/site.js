@@ -39,24 +39,42 @@
     w.addEventListener('scroll', sync); addEventListener('resize', sync); sync();
   });
 
-  const products = window.PRODUCTS; if (!products) return;
+  // Watches come from products.js, which updater/ rewrites. status: none = for sale, 'sold' or 'hidden'.
+  if (!window.PRODUCTS) return;
+  const products = window.PRODUCTS.filter(p => !p.status);
+  const soldRow = location.pathname.match(/\/sold(\.html)?$/) && document.querySelector('.c_text-media--items');
+  if (soldRow) for (const p of window.PRODUCTS.filter(p => p.status === 'sold')) {
+    const item = soldRow.firstElementChild.cloneNode(true), img = item.querySelector('img');
+    img.src = p.image; img.alt = p.name; img.setAttribute('aria-label', p.name);
+    soldRow.classList.add('mt-sold'); soldRow.append(item);
+  }
+  const card = document.getElementById('mt-card');
+  if (card) products.forEach((p, i) => {
+    const li = card.content.firstElementChild.cloneNode(true), img = li.querySelector('img'), text = li.querySelectorAll('p');
+    if (i > 1) img.loading = 'lazy';
+    img.src = p.image; img.alt = p.name;
+    text[0].textContent = p.name; text[1].textContent = '$ ' + (Number.isInteger(p.price) ? p.price : p.price.toFixed(2));
+    card.parentElement.append(li);
+  });
+  if (card && !products.length) card.parentElement.append(note('No watches are listed right now.'));
   let cart = {}; try { cart = JSON.parse(localStorage.getItem('mt-cart')) || {}; } catch {}
   const save = () => { try { localStorage.setItem('mt-cart', JSON.stringify(cart)); } catch {} };
-  const qty = (get, set) => {
+  const qty = (get, set, max = Infinity) => {
     const s = el('span', { textContent: get() });
-    const step = d => () => { set(Math.max(1, get() + d)); s.textContent = get(); };
+    const step = d => () => { set(Math.min(max, Math.max(1, get() + d))); s.textContent = get(); };
     return el('div', { className: 'q' }, el('button', { type: 'button', textContent: '−', ariaLabel: 'Fewer', onclick: step(-1) }), s, el('button', { type: 'button', textContent: '+', ariaLabel: 'More', onclick: step(1) }));
   };
 
   const openCart = () => {
     const lines = products.filter(p => cart[p.id]);
+    for (const p of lines) cart[p.id].n = Math.min(cart[p.id].n, p.stock || Infinity);
     const body = el('div', {}, el('h2', { textContent: 'Your Cart' }));
     let d; const redraw = () => { save(); d.close(); openCart(); };
     if (!lines.length) body.append(el('p', { textContent: 'Your Cart is Empty' }));
     for (const p of lines) body.append(el('div', { className: 'row' }, el('img', { src: p.image, alt: '' }),
       el('div', {}, el('strong', { textContent: p.name }), el('p', { textContent: money(p.price) }), cart[p.id].notes ? el('p', { textContent: 'Notes: ' + cart[p.id].notes }) : '',
         el('button', { className: 'lnk', textContent: 'Remove', onclick: () => { delete cart[p.id]; redraw(); } })),
-      qty(() => cart[p.id].n, n => { cart[p.id].n = n; redraw(); })));
+      qty(() => cart[p.id].n, n => { cart[p.id].n = n; redraw(); }, p.stock)));
     if (lines.length) {
       body.append(el('h2', { textContent: 'Grand Total ' + money(lines.reduce((t, p) => t + p.price * cart[p.id].n, 0)), style: 'margin-top:1rem' }),
         el('button', { className: 'b', textContent: 'Proceed', onclick: e => { e.target.replaceWith(note('Static copy: checkout is not connected. The live site creates the payment on a server.')); } }));
@@ -67,8 +85,11 @@
 
   const openProduct = p => {
     let n = 1; const notes = el('textarea', { placeholder: 'Provide order or request details' });
-    const d = popup(el('div', { className: 'two' }, el('img', { src: p.image, alt: p.name }),
-      el('div', {}, el('h2', { textContent: p.name }), el('p', { textContent: money(p.price) }), el('p', { className: 'desc', textContent: p.description }), qty(() => n, v => { n = v; }),
+    const main = el('img', { src: p.image, alt: p.name }), pics = el('div', {}, main);
+    if (p.photos?.length) pics.append(el('div', { className: 'thumbs' }, ...[p.image, ...p.photos].map((src, i) =>
+      el('button', { type: 'button', ariaLabel: 'Photo ' + (i + 1), onclick: () => { main.src = src; } }, el('img', { src, alt: '' })))));
+    const d = popup(el('div', { className: 'two' }, pics,
+      el('div', {}, el('h2', { textContent: p.name }), el('p', { textContent: money(p.price) }), el('p', { className: 'desc', textContent: p.description }), qty(() => n, v => { n = v; }, p.stock),
         el('button', { className: 'b', textContent: 'Add to Cart', onclick: () => { cart[p.id] = { n: (cart[p.id]?.n || 0) + n, notes: notes.value }; save(); d.close(); openCart(); } }), p.notes ? notes : '')));
   };
 
