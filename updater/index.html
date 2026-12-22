@@ -14,6 +14,7 @@ header{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:.75rem;al
 h1{font-size:1.2rem;margin:0 auto 0 0;color:#2cb6d1}h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#2cb6d1}
 main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:1.5rem;padding:1.25rem;max-width:1200px;margin:auto}
 button{font:inherit;padding:.5rem .9rem;border:1px solid #2cb6d1;border-radius:5px;background:none;color:#e8eef2;cursor:pointer}
+header a{color:#e8eef2;padding:.5rem .9rem;border:1px solid #2cb6d1;border-radius:5px;text-decoration:none}
 button.main{background:#2cb6d1;color:#0c141c;font-weight:700}button.bad{border-color:#e88}button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid #f2ce7d;outline-offset:2px}
 #list{list-style:none;margin:1rem 0 0;padding:0}
@@ -33,7 +34,7 @@ textarea{min-height:90px}.grid{display:grid;grid-template-columns:repeat(auto-fi
 </style>
 </head>
 <body>
-<header><h1>Watch updater</h1><button id="add">Add a watch</button><button id="make" class="main">Create package</button></header>
+<header><h1>Watch updater</h1><button id="add">Add a watch</button><button id="make" class="main">Create package</button><a href="https://github.com/The-Sting-Ray/minted-time/upload/main" target="_blank" rel="noopener">Open GitHub</a></header>
 <div id="msg" role="status" hidden></div>
 <main>
 <nav aria-label="Watches"><div class="hint">Shown in this order in the shop.</div><ul id="list"></ul></nav>

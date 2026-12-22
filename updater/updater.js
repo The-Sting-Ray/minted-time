@@ -142,12 +142,12 @@
       'HOW TO UPLOAD', '1. Extract this zip file.',
       '2. Open https://github.com/The-Sting-Ray/minted-time/blob/main/assets/products.js and check that PRODUCTS_UPDATED on the first line is ' + base + '.',
       '   If it is different, someone published another update after this one was started. Uploading would undo theirs, so redo this update from a fresh download.',
-      '3. Open https://github.com/The-Sting-Ray/minted-time/upload/main', '4. Drag the "assets" folder onto the page. Do not include README.txt.', '5. Click "Commit changes". The site updates in a minute or two.', ''].join('\r\n');
+      '3. Open https://github.com/The-Sting-Ray/minted-time/upload/main', '4. Drag the "assets" folder onto the page. Do not include README.txt.', '5. Site owner: click "Commit changes". The site updates in a minute or two.', '   Everyone else: click "Propose changes", then "Create pull request". The site updates after the owner merges it.', ''].join('\r\n');
     const data = `window.PRODUCTS_UPDATED = ${JSON.stringify(stamp)};\nwindow.PRODUCTS = ${JSON.stringify(items, null, 2)};\n`;
     const name = `minted-time-update-${stamp.slice(0, 16).replace(/[T:]/g, '-')}.zip`;
     const a = el('a', { href: URL.createObjectURL(zip([['README.txt', enc.encode(readme)], ['assets/products.js', enc.encode(data)], ...photos.map(x => [x, files.get(x)])], now)), download: name });
     document.body.append(a); a.click(); a.remove(); dirty = false;
-    say(`Saved ${name} to your downloads folder. Send that file to the site owner.\n\n${changes.join('\n')}`);
+    say(`Saved ${name} to your downloads folder. Send that file to the site owner, or propose it yourself:\n1. Extract the zip.\n2. Click Open GitHub and sign in.\n3. Drag in the assets folder, click Propose changes, then Create pull request.\n\n${changes.join('\n')}`);
   };
   addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
   draw();
