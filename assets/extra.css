@@ -1,0 +1,18 @@
+/* Replaces behaviour that the original platform scripts provided. */
+.payment-option{cursor:pointer}
+dialog.mt{border:0;border-radius:6px;background:#f4f4f4;color:#111618;padding:2rem;width:min(768px,calc(100vw - 2rem));box-sizing:border-box;font-family:Lato,sans-serif;max-height:90vh;overflow:auto}
+dialog.mt::backdrop{background:rgba(0,0,0,.75)}
+dialog.mt .x{position:absolute;right:1rem;top:.75rem;border:0;background:none;font-size:1.75rem;cursor:pointer;color:inherit}
+dialog.mt .two{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+dialog.mt img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+dialog.mt h2{margin:0 0 .5rem;font-size:1.25rem}
+dialog.mt .desc{white-space:pre-line;line-height:1.5}
+dialog.mt .b{display:block;width:100%;padding:.9rem;border:1px solid #111618;border-radius:4px;background:#111618;color:#fff;font:700 1rem Lato,sans-serif;cursor:pointer;margin-top:1rem}
+dialog.mt .b.alt{background:none;color:inherit}
+dialog.mt textarea{width:100%;box-sizing:border-box;height:80px;margin-top:1rem;padding:.75rem;font:inherit}
+dialog.mt .row{display:grid;grid-template-columns:96px 1fr auto;gap:1rem;align-items:center;padding:1rem 0;border-bottom:1px solid #ccc}
+dialog.mt .q button{width:2.25rem;height:2.25rem;font-size:1.1rem;cursor:pointer}
+dialog.mt .q span{display:inline-block;min-width:2rem;text-align:center}
+dialog.mt .lnk{border:0;background:none;text-decoration:underline;cursor:pointer;padding:0;color:inherit;font:inherit}
+.mt-note{margin-top:1rem;padding:.75rem 1rem;border-radius:4px;background:#f2ce7d;color:#111;font-family:Lato,sans-serif}
+@media(max-width:640px){dialog.mt .two{grid-template-columns:1fr}}
